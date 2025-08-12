@@ -251,7 +251,8 @@
             font-size: 0.9rem;
         }
 
-        .form-section {
+        /* GRAFICO SALDI AZIENDE */
+        .grafici-saldi {
             background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(10px);
             border-radius: 20px;
@@ -268,6 +269,50 @@
             display: flex;
             align-items: center;
             gap: 10px;
+        }
+
+        .grafico-azienda {
+            margin-bottom: 2rem;
+        }
+
+        .grafico-azienda h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: #1f2937;
+        }
+
+        .barra-saldo {
+            background: #e5e7eb;
+            border-radius: 10px;
+            height: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .barra-fill {
+            height: 100%;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 1rem;
+            color: white;
+            font-weight: 700;
+            transition: width 0.8s ease;
+            position: relative;
+        }
+
+        .barra-digital { background: linear-gradient(45deg, #10b981, #34d399); }
+        .barra-finup { background: linear-gradient(45deg, #4f46e5, #7c3aed); }
+        .barra-gierre { background: linear-gradient(45deg, #f59e0b, #fbbf24); }
+
+        .form-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
         }
 
         .form-group {
@@ -334,6 +379,23 @@
             background: linear-gradient(45deg, #f59e0b, #fbbf24);
         }
 
+        .btn-danger {
+            background: linear-gradient(45deg, #dc2626, #f87171);
+        }
+
+        .btn-export {
+            background: linear-gradient(45deg, #059669, #10b981);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #6b7280, #9ca3af);
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
         .success-message {
             background: linear-gradient(90deg, #d1fae5, #a7f3d0);
             border-left: 5px solid #10b981;
@@ -356,6 +418,22 @@
             display: none;
         }
 
+        .filtri-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .filtri-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+
         .tabella-container {
             background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(10px);
@@ -363,6 +441,15 @@
             padding: 1.5rem;
             box-shadow: 0 5px 20px rgba(0,0,0,0.1);
             overflow-x: auto;
+        }
+
+        .tabella-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            gap: 1rem;
+            flex-wrap: wrap;
         }
 
         .tabella-movimenti {
@@ -382,6 +469,8 @@
             background: linear-gradient(45deg, #f3f4f6, #e5e7eb);
             font-weight: 600;
             color: #374151;
+            position: sticky;
+            top: 0;
         }
 
         .tabella-movimenti tbody tr:hover {
@@ -476,6 +565,32 @@
             border-left: 5px solid #4f46e5;
         }
 
+        /* IVA STYLES */
+        .iva-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .iva-card {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .iva-valore {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 1rem 0;
+        }
+
+        .iva-credito { color: #10b981; }
+        .iva-debito { color: #dc2626; }
+        .iva-saldo { color: #4f46e5; }
+
+        /* RESPONSIVE */
         @media (max-width: 768px) {
             .container {
                 padding: 0 1rem 1rem;
@@ -504,6 +619,11 @@
                 top: auto;
                 bottom: 70px;
                 right: 10px;
+            }
+
+            .tabella-header {
+                flex-direction: column;
+                align-items: stretch;
             }
         }
     </style>
@@ -578,6 +698,7 @@
 
         <!-- DASHBOARD SECTION -->
         <div class="section active" id="dashboard-section">
+            <!-- INDICATORI PRINCIPALI -->
             <div class="indicatori-grid">
                 <div class="indicatore-card card-liquidita">
                     <div class="indicatore-header">
@@ -619,6 +740,41 @@
                     <div class="indicatore-label">📋 Ritenute da Versare</div>
                 </div>
             </div>
+
+            <!-- GRAFICO SALDI AZIENDE -->
+            <div class="grafici-saldi">
+                <h2 class="section-title">
+                    <i class="fas fa-chart-bar"></i>
+                    📊 Saldi per Azienda
+                </h2>
+                
+                <div class="grafico-azienda">
+                    <h3>🏢 Digital Credit Italia SRL</h3>
+                    <div class="barra-saldo">
+                        <div class="barra-fill barra-digital" id="barra-digital" style="width: 0%">
+                            €0,00
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grafico-azienda">
+                    <h3>🏢 FIN UP</h3>
+                    <div class="barra-saldo">
+                        <div class="barra-fill barra-finup" id="barra-finup" style="width: 0%">
+                            €0,00
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grafico-azienda">
+                    <h3>🏢 Gierre SRL</h3>
+                    <div class="barra-saldo">
+                        <div class="barra-fill barra-gierre" id="barra-gierre" style="width: 0%">
+                            €0,00
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- SALDI BANCARI SECTION -->
@@ -655,11 +811,67 @@
 
         <!-- MOVIMENTI SECTION -->
         <div class="section" id="movimenti-section">
+            <!-- FILTRI -->
+            <div class="filtri-container">
+                <h3 class="section-title">
+                    <i class="fas fa-filter"></i>
+                    Filtri Ricerca Movimenti
+                </h3>
+                <div class="filtri-grid">
+                    <div class="form-group">
+                        <label class="form-label">📅 Da Data</label>
+                        <input type="date" class="form-input" id="filtro-data-da">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">📅 A Data</label>
+                        <input type="date" class="form-input" id="filtro-data-a">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">🏢 Fornitore/Cliente</label>
+                        <input type="text" class="form-input" id="filtro-fornitore" placeholder="Nome fornitore...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">📊 Tipo</label>
+                        <select class="form-input" id="filtro-tipo">
+                            <option value="">Tutti</option>
+                            <option value="Entrata">Entrate</option>
+                            <option value="Uscita">Uscite</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">🏦 Società/Banca</label>
+                        <select class="form-input" id="filtro-banca">
+                            <option value="">Tutte</option>
+                            <option value="DIGITAL CREDIT">Digital Credit</option>
+                            <option value="FIN UP">FIN UP</option>
+                            <option value="GIERRE">Gierre SRL</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">🔍</label>
+                        <button class="btn btn-secondary" onclick="cercaMovimenti()">
+                            <i class="fas fa-search"></i> Cerca
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RISULTATI -->
             <div class="form-section">
-                <h2 class="section-title">
-                    <i class="fas fa-list"></i>
-                    Tutti i Movimenti (<span id="count-movimenti">0</span>)
-                </h2>
+                <div class="tabella-header">
+                    <h3 class="section-title" style="margin: 0;">
+                        <i class="fas fa-list"></i>
+                        Movimenti Trovati (<span id="count-movimenti">0</span>)
+                    </h3>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button class="btn btn-export" onclick="esportaExcel()">
+                            <i class="fas fa-file-excel"></i> Esporta Excel
+                        </button>
+                        <button class="btn btn-secondary" onclick="resettaFiltri()">
+                            <i class="fas fa-eraser"></i> Reset Filtri
+                        </button>
+                    </div>
+                </div>
 
                 <div class="tabella-container">
                     <table class="tabella-movimenti">
@@ -673,11 +885,12 @@
                                 <th>📂 Categoria</th>
                                 <th>📝 Note</th>
                                 <th>💰 IVA</th>
+                                <th>⚙️ Azioni</th>
                             </tr>
                         </thead>
                         <tbody id="tbody-movimenti">
                             <tr>
-                                <td colspan="8" style="text-align: center; padding: 2rem; color: #6b7280;">
+                                <td colspan="9" style="text-align: center; padding: 2rem; color: #6b7280;">
                                     📭 Nessun movimento registrato
                                 </td>
                             </tr>
@@ -776,36 +989,77 @@
 
         <!-- IVA SECTION -->
         <div class="section" id="iva-section">
+            <!-- GESTIONE IVA PREGRESSA -->
+            <div class="form-section">
+                <h2 class="section-title">
+                    <i class="fas fa-edit"></i>
+                    📝 Gestione IVA Pregressa
+                </h2>
+                <form id="form-iva-pregressa">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">💶 IVA a Credito Pregressa €</label>
+                            <input type="number" step="0.01" class="form-input" id="iva-credito-pregressa" placeholder="0,00" value="5528.12">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">📊 Periodo di Riferimento</label>
+                            <input type="text" class="form-input" id="iva-periodo-riferimento" value="Fino ad Agosto 2025">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">📅 Prossima Scadenza</label>
+                            <input type="date" class="form-input" id="iva-prossima-scadenza" value="2025-08-16">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="submit" class="btn btn-warning">
+                                💾 AGGIORNA IVA PREGRESSA
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- CALCOLO IVA -->
             <div class="form-section">
                 <h2 class="section-title">
                     <i class="fas fa-calculator"></i>
-                    Gestione IVA
+                    Calcolo IVA da Versare
                 </h2>
 
                 <div style="background: linear-gradient(135deg, #fee2e2, #fecaca); border-radius: 20px; padding: 2rem; margin-bottom: 2rem; text-align: center;">
-                    <h3 style="color: #991b1b; margin-bottom: 1rem;">⚠️ IVA DA VERSARE</h3>
-                    <div style="font-size: 2.5rem; font-weight: 700; color: #dc2626;" id="iva-da-versare-display">€0,00</div>
-                    <div style="color: #991b1b; margin-top: 0.5rem;">
-                        Prossima scadenza: 16 del mese
+                    <h3 style="color: #991b1b; margin-bottom: 1rem;">⚠️ IVA DA VERSARE ENTRO IL <span id="data-scadenza-iva">16/08/2025</span></h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem;">
+                        <div>
+                            <div style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; color: #dc2626;">€<span id="iva-debito-totale">0,00</span></div>
+                            <div style="color: #991b1b;">IVA a Debito</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; color: #10b981;">€<span id="iva-credito-totale">5.528,12</span></div>
+                            <div style="color: #991b1b;">IVA a Credito</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem; color: #7c2d12;">€<span id="iva-da-versare-display">0,00</span></div>
+                            <div style="color: #991b1b; font-weight: 600;">DA VERSARE</div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="saldi-grid">
-                    <div class="saldo-card">
-                        <h3>📥 IVA a Credito</h3>
-                        <div style="font-size: 2rem; font-weight: 700; color: #10b981; margin: 1rem 0;" id="iva-credito-display">€0,00</div>
-                        <p style="color: #6b7280;">Da fatture di acquisto</p>
+                <div class="iva-grid">
+                    <div class="iva-card">
+                        <h3>📥 IVA a Credito (Periodo Corrente)</h3>
+                        <div class="iva-valore iva-credito" id="iva-credito-display">€0,00</div>
+                        <p style="color: #6b7280;">Da nuove fatture di acquisto</p>
                     </div>
 
-                    <div class="saldo-card">
-                        <h3>📤 IVA a Debito</h3>
-                        <div style="font-size: 2rem; font-weight: 700; color: #dc2626; margin: 1rem 0;" id="iva-debito-display">€0,00</div>
-                        <p style="color: #6b7280;">Da fatture di vendita</p>
+                    <div class="iva-card">
+                        <h3>📤 IVA a Debito (Periodo Corrente)</h3>
+                        <div class="iva-valore iva-debito" id="iva-debito-display">€0,00</div>
+                        <p style="color: #6b7280;">Da nuove fatture di vendita</p>
                     </div>
 
-                    <div class="saldo-card">
-                        <h3>💶 Saldo IVA</h3>
-                        <div style="font-size: 2rem; font-weight: 700; color: #4f46e5; margin: 1rem 0;" id="iva-saldo-display">€0,00</div>
+                    <div class="iva-card">
+                        <h3>💶 Saldo IVA (Periodo Corrente)</h3>
+                        <div class="iva-valore iva-saldo" id="iva-saldo-display">€0,00</div>
                         <p style="color: #6b7280;" id="iva-stato-display">Calcolo automatico</p>
                     </div>
                 </div>
@@ -907,11 +1161,18 @@
         // DATI GLOBALI
         let datiGlobali = {
             movimenti: [],
+            movimentiFiltrati: [],
             saldi: {},
             collaboratori: [],
             iva: {
                 credito: 0,
                 debito: 0
+            },
+            ivaPregressa: {
+                credito: 5528.12,
+                debito: 0,
+                periodo: 'Fino ad Agosto 2025',
+                scadenza: '2025-08-16'
             },
             ritenute: {
                 totale: 0
@@ -1005,8 +1266,8 @@
                 
                 console.log('🚀 Inizializzazione sistema Firebase...');
                 
-                // Inizializza saldi di default se non esistono
-                await inizializzaSaldiDefault();
+                // Inizializza saldi corretti
+                await inizializzaSaldiCorretti();
                 
                 // Carica tutti i dati
                 await caricaDatiCompleti();
@@ -1037,21 +1298,21 @@
             }
         }
 
-        async function inizializzaSaldiDefault() {
+        async function inizializzaSaldiCorretti() {
             const querySnapshot = await getDocs(collection(db, 'saldi'));
             
             if (querySnapshot.empty) {
-                console.log('💰 Inizializzazione saldi di default...');
+                console.log('💰 Inizializzazione saldi corretti...');
                 
-                const saldiDefault = {
-                    'BANCO DI SARDEGNA - DIGITAL CREDIT': { saldo: 7941.21, iva: 0 },
+                const saldiCorretti = {
+                    'BANCO DI SARDEGNA - DIGITAL CREDIT': { saldo: 9077.75, iva: 0 },
                     'REVOLUT - DIGITAL CREDIT': { saldo: 373.65, iva: 0 },
-                    'BANCO DI SARDEGNA - FIN UP': { saldo: 12629.38, iva: 0 },
-                    'REVOLUT - FIN UP': { saldo: 19489.37, iva: 0 },
-                    'SUM UP - GIERRE': { saldo: 1036.52, iva: 0 }
+                    'BANCO DI SARDEGNA - FIN UP': { saldo: 7011.48, iva: 0 },
+                    'REVOLUT - FIN UP': { saldo: 21719.04, iva: 0 },
+                    'SUM UP - GIERRE': { saldo: 772.52, iva: 0 }
                 };
                 
-                for (const [nomeBanca, dati] of Object.entries(saldiDefault)) {
+                for (const [nomeBanca, dati] of Object.entries(saldiCorretti)) {
                     await addDoc(collection(db, 'saldi'), {
                         nomeBanca: nomeBanca,
                         ...dati,
@@ -1059,7 +1320,7 @@
                     });
                 }
                 
-                console.log('✅ Saldi di default creati');
+                console.log('✅ Saldi corretti creati');
             }
         }
 
@@ -1090,6 +1351,13 @@
             collaboratoriSnapshot.forEach((doc) => {
                 datiGlobali.collaboratori.push({ id: doc.id, ...doc.data() });
             });
+
+            // Carica IVA pregressa
+            const ivaSnapshot = await getDocs(collection(db, 'ivaPregressa'));
+            if (!ivaSnapshot.empty) {
+                const doc = ivaSnapshot.docs[0];
+                datiGlobali.ivaPregressa = { ...datiGlobali.ivaPregressa, ...doc.data() };
+            }
 
             // Ricalcola riepiloghi
             ricalcolaRiepiloghi();
@@ -1193,6 +1461,32 @@
             });
         }
 
+        async function cancellaMovimento(movimentoId) {
+            try {
+                aggiornaSyncIndicator('syncing');
+                
+                // Trova il movimento
+                const movimento = datiGlobali.movimenti.find(m => m.id === movimentoId);
+                if (!movimento) throw new Error('Movimento non trovato');
+                
+                // Ripristina il saldo
+                const importoInverso = movimento.tipo === 'Entrata' ? -movimento.importo : movimento.importo;
+                await aggiornaSaldoBanca(movimento.banca, importoInverso, movimento.tipo === 'Entrata' ? 'Uscita' : 'Entrata');
+                
+                // Cancella il movimento
+                await deleteDoc(doc(db, 'movimenti', movimentoId));
+                
+                console.log('✅ Movimento cancellato');
+                aggiornaSyncIndicator('synced');
+                return true;
+                
+            } catch (error) {
+                console.error('❌ Errore cancellazione:', error);
+                aggiornaSyncIndicator('error');
+                throw error;
+            }
+        }
+
         async function salvaCollaboratore(collaboratore) {
             try {
                 aggiornaSyncIndicator('syncing');
@@ -1212,6 +1506,44 @@
             }
         }
 
+        async function aggiornaIvaPregressa(credito, debito, periodo, scadenza) {
+            try {
+                aggiornaSyncIndicator('syncing');
+                
+                const datiIva = {
+                    credito: credito,
+                    debito: debito,
+                    periodo: periodo,
+                    scadenza: scadenza,
+                    ultimoAggiornamento: serverTimestamp()
+                };
+                
+                // Controlla se esiste già un documento
+                const querySnapshot = await getDocs(collection(db, 'ivaPregressa'));
+                
+                if (querySnapshot.empty) {
+                    // Crea nuovo documento
+                    await addDoc(collection(db, 'ivaPregressa'), datiIva);
+                } else {
+                    // Aggiorna documento esistente
+                    const doc = querySnapshot.docs[0];
+                    await updateDoc(doc.ref, datiIva);
+                }
+                
+                // Aggiorna dati locali
+                datiGlobali.ivaPregressa = { ...datiGlobali.ivaPregressa, ...datiIva };
+                
+                console.log('✅ IVA pregressa aggiornata');
+                aggiornaSyncIndicator('synced');
+                return true;
+                
+            } catch (error) {
+                console.error('❌ Errore aggiornamento IVA:', error);
+                aggiornaSyncIndicator('error');
+                throw error;
+            }
+        }
+
         // AGGIORNAMENTO INTERFACCIA
         function aggiornaInterfaccia() {
             // Calcola totali
@@ -1220,14 +1552,17 @@
                 liquiditaTotale += saldo.saldo;
             });
             
-            const ivaDaVersare = Math.max(0, datiGlobali.iva.debito - datiGlobali.iva.credito);
-            const disponibileTotale = liquiditaTotale - ivaDaVersare - datiGlobali.ritenute.totale;
+            const ivaTotalePregressa = Math.max(0, datiGlobali.ivaPregressa.debito - datiGlobali.ivaPregressa.credito);
+            const disponibileTotale = liquiditaTotale - ivaTotalePregressa - datiGlobali.ritenute.totale;
             
             // Aggiorna dashboard
             document.getElementById('liquidita-totale').textContent = formatEuro(liquiditaTotale);
             document.getElementById('disponibile-netto').textContent = formatEuro(disponibileTotale);
-            document.getElementById('iva-totale').textContent = formatEuro(ivaDaVersare);
+            document.getElementById('iva-totale').textContent = formatEuro(ivaTotalePregressa);
             document.getElementById('ritenute-totale').textContent = formatEuro(datiGlobali.ritenute.totale);
+            
+            // Aggiorna grafico saldi aziende
+            aggiornaGraficoSaldi();
             
             // Aggiorna saldi
             aggiornaSaldiBancari();
@@ -1240,8 +1575,35 @@
             
             // Aggiorna totali
             document.getElementById('totale-liquidita').textContent = formatEuro(liquiditaTotale);
-            document.getElementById('totale-iva').textContent = formatEuro(ivaDaVersare);
+            document.getElementById('totale-iva').textContent = formatEuro(ivaTotalePregressa);
             document.getElementById('totale-disponibile').textContent = formatEuro(disponibileTotale);
+        }
+
+        function aggiornaGraficoSaldi() {
+            // Calcola saldi per azienda
+            const saldiAziende = {
+                'DIGITAL CREDIT': (datiGlobali.saldi['BANCO DI SARDEGNA - DIGITAL CREDIT']?.saldo || 0) + 
+                                  (datiGlobali.saldi['REVOLUT - DIGITAL CREDIT']?.saldo || 0),
+                'FIN UP': (datiGlobali.saldi['BANCO DI SARDEGNA - FIN UP']?.saldo || 0) + 
+                          (datiGlobali.saldi['REVOLUT - FIN UP']?.saldo || 0),
+                'GIERRE': (datiGlobali.saldi['SUM UP - GIERRE']?.saldo || 0)
+            };
+            
+            const maxSaldo = Math.max(...Object.values(saldiAziende), 1000);
+            
+            // Aggiorna barre grafici
+            const percentualeDigital = Math.max(5, (saldiAziende['DIGITAL CREDIT'] / maxSaldo * 100));
+            const percentualeFinup = Math.max(5, (saldiAziende['FIN UP'] / maxSaldo * 100));
+            const percentualeGierre = Math.max(5, (saldiAziende['GIERRE'] / maxSaldo * 100));
+            
+            document.getElementById('barra-digital').style.width = `${percentualeDigital}%`;
+            document.getElementById('barra-digital').textContent = formatEuro(saldiAziende['DIGITAL CREDIT']);
+            
+            document.getElementById('barra-finup').style.width = `${percentualeFinup}%`;
+            document.getElementById('barra-finup').textContent = formatEuro(saldiAziende['FIN UP']);
+            
+            document.getElementById('barra-gierre').style.width = `${percentualeGierre}%`;
+            document.getElementById('barra-gierre').textContent = formatEuro(saldiAziende['GIERRE']);
         }
 
         function aggiornaSaldiBancari() {
@@ -1278,11 +1640,21 @@
 
         function aggiornaSezioneIVA() {
             const saldoIva = datiGlobali.iva.debito - datiGlobali.iva.credito;
+            const ivaTotalePregressa = Math.max(0, datiGlobali.ivaPregressa.debito - datiGlobali.ivaPregressa.credito);
             
             document.getElementById('iva-credito-display').textContent = formatEuro(datiGlobali.iva.credito);
             document.getElementById('iva-debito-display').textContent = formatEuro(datiGlobali.iva.debito);
             document.getElementById('iva-saldo-display').textContent = formatEuro(Math.abs(saldoIva));
-            document.getElementById('iva-da-versare-display').textContent = formatEuro(Math.max(0, saldoIva));
+            document.getElementById('iva-da-versare-display').textContent = formatEuro(ivaTotalePregressa);
+            
+            // Aggiorna sezione pregressa
+            document.getElementById('iva-debito-totale').textContent = formatEuro(datiGlobali.ivaPregressa.debito).replace('€', '');
+            document.getElementById('iva-credito-totale').textContent = formatEuro(datiGlobali.ivaPregressa.credito).replace('€', '');
+            
+            if (datiGlobali.ivaPregressa.scadenza) {
+                const dataScadenza = new Date(datiGlobali.ivaPregressa.scadenza);
+                document.getElementById('data-scadenza-iva').textContent = dataScadenza.toLocaleDateString('it-IT');
+            }
             
             const statoElement = document.getElementById('iva-stato-display');
             if (saldoIva > 0) {
@@ -1324,7 +1696,7 @@
                 card.innerHTML = `
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                         <h4 style="color: #1f2937;">${collab.nome}</h4>
-                        <button class="btn" style="padding: 5px 10px; font-size: 0.8rem; background: #dc2626;" onclick="rimuoviCollaboratore('${collab.id}')">
+                        <button class="btn btn-danger btn-small" onclick="rimuoviCollaboratore('${collab.id}')">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
@@ -1345,12 +1717,14 @@
             const tbody = document.getElementById('tbody-movimenti');
             const count = document.getElementById('count-movimenti');
             
-            count.textContent = datiGlobali.movimenti.length;
+            const movimentiDaMostrare = datiGlobali.movimentiFiltrati.length > 0 ? datiGlobali.movimentiFiltrati : datiGlobali.movimenti;
             
-            if (datiGlobali.movimenti.length === 0) {
+            count.textContent = movimentiDaMostrare.length;
+            
+            if (movimentiDaMostrare.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="8" style="text-align: center; padding: 2rem; color: #6b7280;">
+                        <td colspan="9" style="text-align: center; padding: 2rem; color: #6b7280;">
                             📭 Nessun movimento registrato
                         </td>
                     </tr>
@@ -1360,7 +1734,7 @@
             
             tbody.innerHTML = '';
             
-            datiGlobali.movimenti.forEach(mov => {
+            movimentiDaMostrare.forEach(mov => {
                 const row = document.createElement('tr');
                 const dataFormatted = new Date(mov.data).toLocaleDateString('it-IT');
                 const importoClass = mov.tipo === 'Entrata' ? 'movimento-entrata' : 'movimento-uscita';
@@ -1375,6 +1749,11 @@
                     <td>${mov.categoria || '-'}</td>
                     <td>${mov.note || '-'}</td>
                     <td>${mov.iva && mov.iva > 0 ? formatEuro(mov.iva) : '-'}</td>
+                    <td>
+                        <button class="btn btn-danger btn-small" onclick="confermaEliminaMovimento('${mov.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
                 `;
                 tbody.appendChild(row);
             });
@@ -1464,6 +1843,25 @@
                     mostraErrore('Errore salvataggio collaboratore: ' + error.message);
                 }
             });
+
+            // Form IVA pregressa
+            document.getElementById('form-iva-pregressa').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const credito = parseFloat(document.getElementById('iva-credito-pregressa').value) || 0;
+                const debito = datiGlobali.ivaPregressa.debito; // Mantieni il debito esistente
+                const periodo = document.getElementById('iva-periodo-riferimento').value;
+                const scadenza = document.getElementById('iva-prossima-scadenza').value;
+                
+                try {
+                    await aggiornaIvaPregressa(credito, debito, periodo, scadenza);
+                    mostraSuccesso(`✅ IVA pregressa aggiornata! Credito: ${formatEuro(credito)}`);
+                    aggiornaInterfaccia();
+                    
+                } catch (error) {
+                    mostraErrore('Errore aggiornamento IVA: ' + error.message);
+                }
+            });
         }
 
         function determinaCategoria(banca) {
@@ -1491,16 +1889,102 @@
             }
         };
 
+        // RICERCA E FILTRI
+        window.cercaMovimenti = function() {
+            const filtri = {
+                dataDa: document.getElementById('filtro-data-da').value,
+                dataA: document.getElementById('filtro-data-a').value,
+                fornitore: document.getElementById('filtro-fornitore').value.toLowerCase(),
+                tipo: document.getElementById('filtro-tipo').value,
+                banca: document.getElementById('filtro-banca').value.toLowerCase()
+            };
+            
+            datiGlobali.movimentiFiltrati = datiGlobali.movimenti.filter(mov => {
+                const dataMovimento = new Date(mov.data).toISOString().split('T')[0];
+                
+                if (filtri.dataDa && dataMovimento < filtri.dataDa) return false;
+                if (filtri.dataA && dataMovimento > filtri.dataA) return false;
+                if (filtri.fornitore && !mov.fornitore.toLowerCase().includes(filtri.fornitore)) return false;
+                if (filtri.tipo && mov.tipo !== filtri.tipo) return false;
+                if (filtri.banca && !mov.banca.toLowerCase().includes(filtri.banca) && 
+                    !mov.categoria.toLowerCase().includes(filtri.banca)) return false;
+                
+                return true;
+            });
+            
+            aggiornaMovimenti();
+        };
+
+        window.resettaFiltri = function() {
+            document.getElementById('filtro-data-da').value = '';
+            document.getElementById('filtro-data-a').value = '';
+            document.getElementById('filtro-fornitore').value = '';
+            document.getElementById('filtro-tipo').value = '';
+            document.getElementById('filtro-banca').value = '';
+            
+            datiGlobali.movimentiFiltrati = [];
+            aggiornaMovimenti();
+        };
+
+        // EXPORT EXCEL
+        window.esportaExcel = function() {
+            const movimentiDaEsportare = datiGlobali.movimentiFiltrati.length > 0 ? datiGlobali.movimentiFiltrati : datiGlobali.movimenti;
+            
+            if (movimentiDaEsportare.length === 0) {
+                mostraErrore('Nessun movimento da esportare!');
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Data,Banca,Fornitore/Cliente,Importo,Tipo,Categoria,Note,IVA\n";
+
+            movimentiDaEsportare.forEach(mov => {
+                const dataFormatted = new Date(mov.data).toLocaleDateString('it-IT');
+                const importo = mov.tipo === 'Entrata' ? mov.importo : -mov.importo;
+                
+                csvContent += `${dataFormatted},"${mov.banca}","${mov.fornitore}",${importo},${mov.tipo},"${mov.categoria || ''}","${mov.note || ''}",${mov.iva || 0}\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `movimenti_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            mostraSuccesso(`✅ Export completato! ${movimentiDaEsportare.length} movimenti esportati.`);
+        };
+
+        // CANCELLAZIONE MOVIMENTI
+        window.confermaEliminaMovimento = function(movimentoId) {
+            const movimento = datiGlobali.movimenti.find(m => m.id === movimentoId);
+            if (!movimento) return;
+            
+            if (confirm(`Confermi di voler cancellare questo movimento?\n\n${movimento.fornitore} - ${formatEuro(movimento.importo)} (${movimento.tipo})`)) {
+                eliminaMovimento(movimentoId);
+            }
+        };
+
+        async function eliminaMovimento(movimentoId) {
+            try {
+                await cancellaMovimento(movimentoId);
+                mostraSuccesso('✅ Movimento cancellato con successo!');
+            } catch (error) {
+                mostraErrore('Errore cancellazione movimento: ' + error.message);
+            }
+        }
+
         // FUNZIONI LIQUIDAZIONE
         window.liquidaIVA = async function() {
-            const ivaDaVersare = Math.max(0, datiGlobali.iva.debito - datiGlobali.iva.credito);
+            const ivaTotalePregressa = Math.max(0, datiGlobali.ivaPregressa.debito - datiGlobali.ivaPregressa.credito);
             
-            if (ivaDaVersare <= 0) {
+            if (ivaTotalePregressa <= 0) {
                 mostraErrore('Non ci sono importi IVA da liquidare!');
                 return;
             }
             
-            if (!confirm(`Confermi il pagamento dell'IVA per ${formatEuro(ivaDaVersare)}?`)) {
+            if (!confirm(`Confermi il pagamento dell'IVA per ${formatEuro(ivaTotalePregressa)}?`)) {
                 return;
             }
             
@@ -1509,7 +1993,7 @@
                     data: new Date().toISOString().split('T')[0],
                     banca: 'BANCO DI SARDEGNA - FIN UP',
                     fornitore: 'Agenzia delle Entrate - F24 IVA',
-                    importo: ivaDaVersare,
+                    importo: ivaTotalePregressa,
                     tipo: 'Uscita',
                     categoria: 'FIN UP',
                     iva: 0,
@@ -1517,7 +2001,11 @@
                 };
                 
                 await salvaMovimento(movimento);
-                mostraSuccesso(`✅ IVA liquidata! Pagamento di ${formatEuro(ivaDaVersare)} registrato.`);
+                
+                // Reset IVA pregressa
+                await aggiornaIvaPregressa(0, 0, 'Nuovo periodo da ' + new Date().toLocaleDateString('it-IT'), '2025-08-16');
+                
+                mostraSuccesso(`✅ IVA liquidata! Pagamento di ${formatEuro(ivaTotalePregressa)} registrato.`);
                 
             } catch (error) {
                 mostraErrore('Errore liquidazione IVA: ' + error.message);
