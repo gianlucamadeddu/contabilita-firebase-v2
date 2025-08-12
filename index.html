@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏢 Sistema Contabilità Multi-Aziendale</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(45deg, #4f46e5, #7c3aed);
+            padding: 12px;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .logo-text h1 {
+            color: #1f2937;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .logo-text p {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .header-info {
+            text-align: right;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .sync-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 10px 20px;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            z-index: 1001;
+        }
+
+        .sync-indicator.syncing {
+            background: linear-gradient(90deg, #fef3c7, #fde68a);
+            color: #92400e;
+        }
+
+        .sync-indicator.synced {
+            background: linear-gradient(90deg, #d1fae5, #a7f3d0);
+            color: #065f46;
+        }
+
+        .sync-indicator.error {
+            background: linear-gradient(90deg, #fee2e2, #fecaca);
+            color: #991b1b;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .sync-icon.spinning {
+            animation: spin 1s linear infinite;
+        }
+
+        .nav-container {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .nav-btn {
+            background: linear-gradient(45deg, #f3f4f6, #e5e7eb);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(45deg, #4f46e5, #7c3aed);
+            color: white;
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.3);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem 2rem;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .connection-status {
+            background: linear-gradient(90deg, #d1fae5, #a7f3d0);
+            border-left: 5px solid #10b981;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            color: #065f46;
+            font-weight: 600;
+        }
+
+        .indicatori-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .indicatore-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .indicatore-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .indicatore-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+        }
+
+        .card-liquidita::before {
+            background: linear-gradient(90deg, #10b981, #34d399);
+        }
+
+        .card-disponibile::before {
+            background: linear-gradient(90deg, #059669, #10b981);
+        }
+
+        .card-iva::before {
+            background: linear-gradient(90deg, #dc2626, #f87171);
+        }
+
+        .card-ritenute::before {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        }
+
+        .indicatore-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .indicatore-icon {
+            font-size: 2rem;
+            padding: 15px;
+            border-radius: 15px;
+            color: white;
+        }
+
+        .icon-liquidita { background: linear-gradient(45deg, #10b981, #34d399); }
+        .icon-disponibile { background: linear-gradient(45deg, #059669, #10b981); }
+        .icon-iva { background: linear-gradient(45deg, #dc2626, #f87171); }
+        .icon-ritenute { background: linear-gradient(45deg, #f59e0b, #fbbf24); }
+
+        .indicatore-valore {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .indicatore-label {
+            color: #6b7280;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.9rem;
+        }
+
+        .form-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #4f46e5, #7c3aed);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #10b981, #34d399);
+        }
+
+        .btn-warning {
+            background: linear-gradient(45deg, #f59e0b, #fbbf24);
+        }
+
+        .success-message {
+            background: linear-gradient(90deg, #d1fae5, #a7f3d0);
+            border-left: 5px solid #10b981;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            color: #065f46;
+            font-weight: 600;
+            display: none;
+        }
+
+        .error-message {
+            background: linear-gradient(90deg, #fee2e2, #fecaca);
+            border-left: 5px solid #dc2626;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            color: #991b1b;
+            font-weight: 600;
+            display: none;
+        }
+
+        .tabella-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        .tabella-movimenti {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .tabella-movimenti th,
+        .tabella-movimenti td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .tabella-movimenti th {
+            background: linear-gradient(45deg, #f3f4f6, #e5e7eb);
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .tabella-movimenti tbody tr:hover {
+            background: rgba(79, 70, 229, 0.05);
+        }
+
+        .movimento-entrata {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .movimento-uscita {
+            color: #dc2626;
+            font-weight: 600;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1002;
+        }
+
+        .notification.show {
+            display: block;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateX(-50%) translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f4f6;
+            border-top-color: #4f46e5;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        .saldi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .saldo-card {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            border-left: 5px solid #4f46e5;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem 1rem;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .nav-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .indicatori-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .logo-text h1 {
+                font-size: 1.4rem;
+            }
+
+            .sync-indicator {
+                top: auto;
+                bottom: 70px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- LOADING OVERLAY -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p>Connessione a Firebase...</p>
+        </div>
+    </div>
+
+    <!-- SYNC INDICATOR -->
+    <div class="sync-indicator" id="sync-indicator">
+        <i class="fas fa-sync sync-icon" id="sync-icon"></i>
+        <span id="sync-text">Connessione...</span>
+    </div>
+
+    <!-- NOTIFICATION -->
+    <div class="notification" id="notification"></div>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-building"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Dashboard Holding</h1>
+                    <p>Sistema Gestionale Firebase</p>
+                </div>
+            </div>
+            <div class="header-info">
+                <div>📅 Ultimo aggiornamento: <span id="ultimo-aggiornamento">-</span></div>
+                <div>👥 Utenti: Manager e Daniela</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- NAVIGATION -->
+    <nav class="nav-container">
+        <div class="nav-buttons">
+            <button class="nav-btn active" onclick="mostraSezione('dashboard')">
+                <i class="fas fa-chart-line"></i> Dashboard
+            </button>
+            <button class="nav-btn" onclick="mostraSezione('saldi')">
+                <i class="fas fa-university"></i> Saldi Bancari
+            </button>
+            <button class="nav-btn" onclick="mostraSezione('movimenti')">
+                <i class="fas fa-exchange-alt"></i> Movimenti
+            </button>
+            <button class="nav-btn" onclick="mostraSezione('input')">
+                <i class="fas fa-pencil-alt"></i> Nuovo Movimento
+            </button>
+            <button class="nav-btn" onclick="mostraSezione('iva')">
+                <i class="fas fa-calculator"></i> IVA
+            </button>
+            <button class="nav-btn" onclick="mostraSezione('ritenute')">
+                <i class="fas fa-hand-holding-usd"></i> Ritenute
+            </button>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTAINER -->
+    <div class="container">
+        <!-- CONNECTION STATUS -->
+        <div class="connection-status" id="connection-status">
+            ⏳ Connessione a Firebase in corso...
+        </div>
+
+        <!-- DASHBOARD SECTION -->
+        <div class="section active" id="dashboard-section">
+            <div class="indicatori-grid">
+                <div class="indicatore-card card-liquidita">
+                    <div class="indicatore-header">
+                        <div class="indicatore-icon icon-liquidita">
+                            <i class="fas fa-coins"></i>
+                        </div>
+                    </div>
+                    <div class="indicatore-valore" id="liquidita-totale">€0,00</div>
+                    <div class="indicatore-label">💰 Liquidità Totale</div>
+                </div>
+
+                <div class="indicatore-card card-disponibile">
+                    <div class="indicatore-header">
+                        <div class="indicatore-icon icon-disponibile">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                    <div class="indicatore-valore" id="disponibile-netto">€0,00</div>
+                    <div class="indicatore-label">✅ Disponibile Netto</div>
+                </div>
+
+                <div class="indicatore-card card-iva">
+                    <div class="indicatore-header">
+                        <div class="indicatore-icon icon-iva">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    </div>
+                    <div class="indicatore-valore" id="iva-totale">€0,00</div>
+                    <div class="indicatore-label">⚠️ IVA da Versare</div>
+                </div>
+
+                <div class="indicatore-card card-ritenute">
+                    <div class="indicatore-header">
+                        <div class="indicatore-icon icon-ritenute">
+                            <i class="fas fa-hand-holding-usd"></i>
+                        </div>
+                    </div>
+                    <div class="indicatore-valore" id="ritenute-totale">€0,00</div>
+                    <div class="indicatore-label">📋 Ritenute da Versare</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SALDI BANCARI SECTION -->
+        <div class="section" id="saldi-section">
+            <div class="form-section">
+                <h2 class="section-title">
+                    <i class="fas fa-university"></i>
+                    Saldi Bancari - Tutte le Società
+                </h2>
+
+                <div class="saldi-grid" id="saldi-grid">
+                    <!-- I saldi verranno caricati dinamicamente -->
+                </div>
+
+                <div style="background: linear-gradient(135deg, #1f2937, #374151); border-radius: 20px; padding: 2rem; color: white; text-align: center; margin-top: 2rem;">
+                    <h3 style="color: white; margin-bottom: 1rem;">💰 TOTALE GENERALE - HOLDING</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem;">
+                        <div>
+                            <div style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;" id="totale-liquidita">€0,00</div>
+                            <div style="color: #d1d5db;">Liquidità Totale</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;" id="totale-iva">€0,00</div>
+                            <div style="color: #d1d5db;">IVA da Pagare</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; color: #10b981;" id="totale-disponibile">€0,00</div>
+                            <div style="color: #d1d5db;">Disponibile Netto</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MOVIMENTI SECTION -->
+        <div class="section" id="movimenti-section">
+            <div class="form-section">
+                <h2 class="section-title">
+                    <i class="fas fa-list"></i>
+                    Tutti i Movimenti (<span id="count-movimenti">0</span>)
+                </h2>
+
+                <div class="tabella-container">
+                    <table class="tabella-movimenti">
+                        <thead>
+                            <tr>
+                                <th>📅 Data</th>
+                                <th>🏦 Banca</th>
+                                <th>🏢 Fornitore/Cliente</th>
+                                <th>💶 Importo</th>
+                                <th>📊 Tipo</th>
+                                <th>📂 Categoria</th>
+                                <th>📝 Note</th>
+                                <th>💰 IVA</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-movimenti">
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 2rem; color: #6b7280;">
+                                    📭 Nessun movimento registrato
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- INPUT MOVIMENTO SECTION -->
+        <div class="section" id="input-section">
+            <div class="success-message" id="success-message"></div>
+            <div class="error-message" id="error-message"></div>
+
+            <div class="form-section">
+                <h2 class="section-title">
+                    <i class="fas fa-plus"></i>
+                    ➕ Nuovo Movimento Bancario
+                </h2>
+                
+                <form id="form-movimento">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">📅 Data *</label>
+                            <input type="date" class="form-input" id="movimento-data" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">🏦 Banca/Conto *</label>
+                            <select class="form-input" id="movimento-banca" required>
+                                <option value="">-- Seleziona Conto --</option>
+                                <option value="BANCO DI SARDEGNA - DIGITAL CREDIT">Banco di Sardegna - Digital Credit</option>
+                                <option value="REVOLUT - DIGITAL CREDIT">Revolut - Digital Credit</option>
+                                <option value="BANCO DI SARDEGNA - FIN UP">Banco di Sardegna - FIN UP</option>
+                                <option value="REVOLUT - FIN UP">Revolut - FIN UP</option>
+                                <option value="SUM UP - GIERRE">Sum Up - Gierre</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">📊 Tipo Movimento *</label>
+                            <select class="form-input" id="movimento-tipo" required>
+                                <option value="">-- Seleziona Tipo --</option>
+                                <option value="Entrata">💰 Entrata</option>
+                                <option value="Uscita">💸 Uscita</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">💶 Importo € *</label>
+                            <input type="number" step="0.01" class="form-input" id="movimento-importo" placeholder="0,00" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">🏢 Fornitore/Cliente *</label>
+                        <input type="text" class="form-input" id="movimento-fornitore" placeholder="es. Cliente ABC, Fornitore XYZ" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">📂 Categoria</label>
+                        <select class="form-input" id="movimento-categoria">
+                            <option value="">-- Seleziona Categoria --</option>
+                            <option value="Mediatore Digital Credit">Mediatore Digital Credit</option>
+                            <option value="FIN UP">FIN UP</option>
+                            <option value="Prestito Digitale">Prestito Digitale</option>
+                            <option value="Noleggio Auto">Noleggio Auto</option>
+                            <option value="Scuola">Scuola</option>
+                            <option value="Ristrutturazioni">Ristrutturazioni</option>
+                            <option value="Gierre SRL">Gierre SRL</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">💰 IVA 22% (opzionale)</label>
+                            <select class="form-input" id="movimento-iva-applicata">
+                                <option value="no">No IVA</option>
+                                <option value="si">Con IVA 22%</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">💶 Importo IVA €</label>
+                            <input type="number" step="0.01" class="form-input" id="movimento-iva-importo" placeholder="0,00" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">📝 Note</label>
+                        <input type="text" class="form-input" id="movimento-note" placeholder="es. Fattura n. 123, Commissioni cliente...">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success" id="btn-salva-movimento">
+                        💾 Registra Movimento
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- IVA SECTION -->
+        <div class="section" id="iva-section">
+            <div class="form-section">
+                <h2 class="section-title">
+                    <i class="fas fa-calculator"></i>
+                    Gestione IVA
+                </h2>
+
+                <div style="background: linear-gradient(135deg, #fee2e2, #fecaca); border-radius: 20px; padding: 2rem; margin-bottom: 2rem; text-align: center;">
+                    <h3 style="color: #991b1b; margin-bottom: 1rem;">⚠️ IVA DA VERSARE</h3>
+                    <div style="font-size: 2.5rem; font-weight: 700; color: #dc2626;" id="iva-da-versare-display">€0,00</div>
+                    <div style="color: #991b1b; margin-top: 0.5rem;">
+                        Prossima scadenza: 16 del mese
+                    </div>
+                </div>
+
+                <div class="saldi-grid">
+                    <div class="saldo-card">
+                        <h3>📥 IVA a Credito</h3>
+                        <div style="font-size: 2rem; font-weight: 700; color: #10b981; margin: 1rem 0;" id="iva-credito-display">€0,00</div>
+                        <p style="color: #6b7280;">Da fatture di acquisto</p>
+                    </div>
+
+                    <div class="saldo-card">
+                        <h3>📤 IVA a Debito</h3>
+                        <div style="font-size: 2rem; font-weight: 700; color: #dc2626; margin: 1rem 0;" id="iva-debito-display">€0,00</div>
+                        <p style="color: #6b7280;">Da fatture di vendita</p>
+                    </div>
+
+                    <div class="saldo-card">
+                        <h3>💶 Saldo IVA</h3>
+                        <div style="font-size: 2rem; font-weight: 700; color: #4f46e5; margin: 1rem 0;" id="iva-saldo-display">€0,00</div>
+                        <p style="color: #6b7280;" id="iva-stato-display">Calcolo automatico</p>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button class="btn btn-warning" onclick="liquidaIVA()" style="font-size: 1.1rem; padding: 15px 30px;">
+                        💰 LIQUIDA IVA - Registra Pagamento
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RITENUTE SECTION -->
+        <div class="section" id="ritenute-section">
+            <div class="form-section">
+                <h2 class="section-title">
+                    <i class="fas fa-user-plus"></i>
+                    ➕ Nuovo Collaboratore
+                </h2>
+                
+                <form id="form-collaboratore">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">👤 Nome Collaboratore *</label>
+                            <input type="text" class="form-input" id="collab-nome" placeholder="Nome e Cognome" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">🏢 Società *</label>
+                            <select class="form-input" id="collab-societa" required>
+                                <option value="">-- Seleziona Società --</option>
+                                <option value="DIGITAL CREDIT">Digital Credit Italia SRL</option>
+                                <option value="FIN UP">FIN UP</option>
+                                <option value="GIERRE">Gierre SRL</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">💶 Compenso Lordo €</label>
+                            <input type="number" step="0.01" class="form-input" id="collab-compenso" placeholder="0,00" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">📅 Data Pagamento</label>
+                            <input type="date" class="form-input" id="collab-data" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        💾 Registra Collaboratore
+                    </button>
+                </form>
+            </div>
+
+            <div class="form-section">
+                <h2 class="section-title">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    Riepilogo Ritenute d'Acconto
+                </h2>
+
+                <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 20px; padding: 2rem; margin-bottom: 2rem; text-align: center;">
+                    <h3 style="color: #92400e; margin-bottom: 1rem;">📋 RITENUTE DA VERSARE</h3>
+                    <div style="font-size: 2.5rem; font-weight: 700; color: #f59e0b;" id="ritenute-totale-display">€0,00</div>
+                    <div style="color: #92400e; margin-top: 0.5rem;">
+                        Scadenza: 16 del mese successivo
+                    </div>
+                </div>
+
+                <div id="lista-collaboratori">
+                    <div style="text-align: center; padding: 2rem; color: #6b7280;">
+                        📭 Nessun collaboratore registrato
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button class="btn btn-warning" onclick="liquidaRitenute()">
+                        💰 LIQUIDA RITENUTE - Registra Pagamento F24
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getFirestore, collection, addDoc, getDocs, onSnapshot, updateDoc, deleteDoc, doc, serverTimestamp, query, orderBy, where } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        // CONFIGURAZIONE FIREBASE
+        const firebaseConfig = {
+            apiKey: "AIzaSyCVSeQSqdJmFDz8dCDcOhRziRTaM16CKo8",
+            authDomain: "contabilita-holding.firebaseapp.com",
+            projectId: "contabilita-holding",
+            storageBucket: "contabilita-holding.firebasestorage.app",
+            messagingSenderId: "904081916878",
+            appId: "1:904081916878:web:f6bae7b7efcc9503e6e19f"
+        };
+
+        // Inizializza Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // DATI GLOBALI
+        let datiGlobali = {
+            movimenti: [],
+            saldi: {},
+            collaboratori: [],
+            iva: {
+                credito: 0,
+                debito: 0
+            },
+            ritenute: {
+                totale: 0
+            },
+            lastSync: null
+        };
+
+        // UTILITY FUNCTIONS
+        function formatEuro(numero) {
+            return '€' + Math.abs(numero).toLocaleString('it-IT', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+
+        function determinaAzienda(banca) {
+            if (banca.includes('DIGITAL CREDIT')) return 'DIGITAL CREDIT';
+            if (banca.includes('FIN UP')) return 'FIN UP';
+            if (banca.includes('GIERRE')) return 'GIERRE';
+            return 'DIGITAL CREDIT';
+        }
+
+        function mostraLoading(show = true) {
+            document.getElementById('loading-overlay').classList.toggle('active', show);
+        }
+
+        function aggiornaSyncIndicator(stato) {
+            const indicator = document.getElementById('sync-indicator');
+            const icon = document.getElementById('sync-icon');
+            const text = document.getElementById('sync-text');
+            
+            indicator.classList.remove('syncing', 'synced', 'error');
+            icon.classList.remove('spinning');
+            
+            switch(stato) {
+                case 'syncing':
+                    indicator.classList.add('syncing');
+                    icon.classList.add('spinning');
+                    text.textContent = 'Sincronizzazione...';
+                    break;
+                case 'synced':
+                    indicator.classList.add('synced');
+                    text.textContent = 'Sincronizzato';
+                    break;
+                case 'error':
+                    indicator.classList.add('error');
+                    text.textContent = 'Errore';
+                    break;
+            }
+        }
+
+        function mostraNotifica(messaggio, tipo = 'info') {
+            const notification = document.getElementById('notification');
+            notification.textContent = messaggio;
+            notification.className = `notification show ${tipo}`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function mostraSuccesso(messaggio) {
+            const element = document.getElementById('success-message');
+            element.textContent = messaggio;
+            element.style.display = 'block';
+            setTimeout(() => element.style.display = 'none', 5000);
+            mostraNotifica(messaggio, 'success');
+        }
+
+        function mostraErrore(messaggio) {
+            const element = document.getElementById('error-message');
+            element.textContent = '❌ ' + messaggio;
+            element.style.display = 'block';
+            setTimeout(() => element.style.display = 'none', 5000);
+            mostraNotifica('❌ ' + messaggio, 'error');
+        }
+
+        function aggiornaUltimoAggiornamento() {
+            const elemento = document.getElementById('ultimo-aggiornamento');
+            if (datiGlobali.lastSync) {
+                const data = datiGlobali.lastSync.toLocaleDateString('it-IT');
+                const ora = datiGlobali.lastSync.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+                elemento.textContent = `${data} alle ${ora}`;
+            } else {
+                elemento.textContent = 'Non sincronizzato';
+            }
+        }
+
+        // INIZIALIZZAZIONE
+        async function inizializzaSistema() {
+            try {
+                mostraLoading(true);
+                aggiornaSyncIndicator('syncing');
+                
+                console.log('🚀 Inizializzazione sistema Firebase...');
+                
+                // Inizializza saldi di default se non esistono
+                await inizializzaSaldiDefault();
+                
+                // Carica tutti i dati
+                await caricaDatiCompleti();
+                
+                // Avvia listeners in tempo reale
+                avviaListenersTempoReale();
+                
+                // Aggiorna interfaccia
+                aggiornaInterfaccia();
+                
+                // Aggiorna status
+                document.getElementById('connection-status').innerHTML = '✅ Sistema collegato a Firebase! Dati sincronizzati in tempo reale.';
+                aggiornaSyncIndicator('synced');
+                mostraLoading(false);
+                
+                datiGlobali.lastSync = new Date();
+                aggiornaUltimoAggiornamento();
+                
+                console.log('✅ Sistema inizializzato con successo');
+                
+            } catch (error) {
+                console.error('❌ Errore inizializzazione:', error);
+                document.getElementById('connection-status').innerHTML = '❌ Errore connessione Firebase: ' + error.message;
+                document.getElementById('connection-status').style.background = 'linear-gradient(90deg, #fee2e2, #fecaca)';
+                document.getElementById('connection-status').style.color = '#991b1b';
+                aggiornaSyncIndicator('error');
+                mostraLoading(false);
+            }
+        }
+
+        async function inizializzaSaldiDefault() {
+            const querySnapshot = await getDocs(collection(db, 'saldi'));
+            
+            if (querySnapshot.empty) {
+                console.log('💰 Inizializzazione saldi di default...');
+                
+                const saldiDefault = {
+                    'BANCO DI SARDEGNA - DIGITAL CREDIT': { saldo: 7941.21, iva: 0 },
+                    'REVOLUT - DIGITAL CREDIT': { saldo: 373.65, iva: 0 },
+                    'BANCO DI SARDEGNA - FIN UP': { saldo: 12629.38, iva: 0 },
+                    'REVOLUT - FIN UP': { saldo: 19489.37, iva: 0 },
+                    'SUM UP - GIERRE': { saldo: 1036.52, iva: 0 }
+                };
+                
+                for (const [nomeBanca, dati] of Object.entries(saldiDefault)) {
+                    await addDoc(collection(db, 'saldi'), {
+                        nomeBanca: nomeBanca,
+                        ...dati,
+                        dataCreazione: serverTimestamp()
+                    });
+                }
+                
+                console.log('✅ Saldi di default creati');
+            }
+        }
+
+        async function caricaDatiCompleti() {
+            // Carica movimenti
+            const movimentiQuery = query(collection(db, 'movimenti'), orderBy('data', 'desc'));
+            const movimentiSnapshot = await getDocs(movimentiQuery);
+            datiGlobali.movimenti = [];
+            movimentiSnapshot.forEach((doc) => {
+                datiGlobali.movimenti.push({ id: doc.id, ...doc.data() });
+            });
+
+            // Carica saldi
+            const saldiSnapshot = await getDocs(collection(db, 'saldi'));
+            datiGlobali.saldi = {};
+            saldiSnapshot.forEach((doc) => {
+                const data = doc.data();
+                datiGlobali.saldi[data.nomeBanca] = {
+                    id: doc.id,
+                    saldo: data.saldo || 0,
+                    iva: data.iva || 0
+                };
+            });
+
+            // Carica collaboratori
+            const collaboratoriSnapshot = await getDocs(collection(db, 'collaboratori'));
+            datiGlobali.collaboratori = [];
+            collaboratoriSnapshot.forEach((doc) => {
+                datiGlobali.collaboratori.push({ id: doc.id, ...doc.data() });
+            });
+
+            // Ricalcola riepiloghi
+            ricalcolaRiepiloghi();
+            
+            console.log(`✅ Dati caricati: ${datiGlobali.movimenti.length} movimenti, ${Object.keys(datiGlobali.saldi).length} conti, ${datiGlobali.collaboratori.length} collaboratori`);
+        }
+
+        function ricalcolaRiepiloghi() {
+            // Reset IVA
+            datiGlobali.iva = { credito: 0, debito: 0 };
+            
+            // Reset ritenute
+            datiGlobali.ritenute = { totale: 0 };
+            
+            // Calcola IVA da movimenti
+            datiGlobali.movimenti.forEach(mov => {
+                if (mov.iva && mov.iva > 0) {
+                    if (mov.tipo === 'Entrata') {
+                        datiGlobali.iva.debito += parseFloat(mov.iva);
+                    } else {
+                        datiGlobali.iva.credito += parseFloat(mov.iva);
+                    }
+                }
+            });
+            
+            // Calcola ritenute da collaboratori
+            datiGlobali.collaboratori.forEach(collab => {
+                const ritenuta = collab.compenso * 0.20; // 20%
+                datiGlobali.ritenute.totale += ritenuta;
+            });
+        }
+
+        function avviaListenersTempoReale() {
+            // Listener movimenti
+            onSnapshot(collection(db, 'movimenti'), (snapshot) => {
+                console.log('🔄 Aggiornamento movimenti in tempo reale');
+                caricaDatiCompleti().then(() => {
+                    aggiornaInterfaccia();
+                    aggiornaMovimenti();
+                });
+            });
+
+            // Listener saldi
+            onSnapshot(collection(db, 'saldi'), (snapshot) => {
+                console.log('🔄 Aggiornamento saldi in tempo reale');
+                caricaDatiCompleti().then(() => {
+                    aggiornaInterfaccia();
+                });
+            });
+
+            // Listener collaboratori
+            onSnapshot(collection(db, 'collaboratori'), (snapshot) => {
+                console.log('🔄 Aggiornamento collaboratori in tempo reale');
+                caricaDatiCompleti().then(() => {
+                    aggiornaInterfaccia();
+                    aggiornaListaCollaboratori();
+                });
+            });
+        }
+
+        // SALVATAGGIO DATI
+        async function salvaMovimento(movimento) {
+            try {
+                aggiornaSyncIndicator('syncing');
+                
+                // Aggiungi timestamp
+                movimento.dataCreazione = serverTimestamp();
+                
+                // Salva movimento
+                await addDoc(collection(db, 'movimenti'), movimento);
+                
+                // Aggiorna saldo
+                await aggiornaSaldoBanca(movimento.banca, movimento.importo, movimento.tipo);
+                
+                console.log('✅ Movimento salvato su Firebase');
+                aggiornaSyncIndicator('synced');
+                return true;
+                
+            } catch (error) {
+                console.error('❌ Errore salvataggio:', error);
+                aggiornaSyncIndicator('error');
+                throw error;
+            }
+        }
+
+        async function aggiornaSaldoBanca(nomeBanca, importo, tipo) {
+            const saldo = datiGlobali.saldi[nomeBanca];
+            if (!saldo) return;
+            
+            let nuovoSaldo = saldo.saldo;
+            if (tipo === 'Entrata') {
+                nuovoSaldo += parseFloat(importo);
+            } else {
+                nuovoSaldo -= parseFloat(importo);
+            }
+            
+            const docRef = doc(db, 'saldi', saldo.id);
+            await updateDoc(docRef, {
+                saldo: nuovoSaldo,
+                ultimoAggiornamento: serverTimestamp()
+            });
+        }
+
+        async function salvaCollaboratore(collaboratore) {
+            try {
+                aggiornaSyncIndicator('syncing');
+                
+                collaboratore.dataCreazione = serverTimestamp();
+                
+                await addDoc(collection(db, 'collaboratori'), collaboratore);
+                
+                console.log('✅ Collaboratore salvato');
+                aggiornaSyncIndicator('synced');
+                return true;
+                
+            } catch (error) {
+                console.error('❌ Errore salvataggio collaboratore:', error);
+                aggiornaSyncIndicator('error');
+                throw error;
+            }
+        }
+
+        // AGGIORNAMENTO INTERFACCIA
+        function aggiornaInterfaccia() {
+            // Calcola totali
+            let liquiditaTotale = 0;
+            Object.values(datiGlobali.saldi).forEach(saldo => {
+                liquiditaTotale += saldo.saldo;
+            });
+            
+            const ivaDaVersare = Math.max(0, datiGlobali.iva.debito - datiGlobali.iva.credito);
+            const disponibileTotale = liquiditaTotale - ivaDaVersare - datiGlobali.ritenute.totale;
+            
+            // Aggiorna dashboard
+            document.getElementById('liquidita-totale').textContent = formatEuro(liquiditaTotale);
+            document.getElementById('disponibile-netto').textContent = formatEuro(disponibileTotale);
+            document.getElementById('iva-totale').textContent = formatEuro(ivaDaVersare);
+            document.getElementById('ritenute-totale').textContent = formatEuro(datiGlobali.ritenute.totale);
+            
+            // Aggiorna saldi
+            aggiornaSaldiBancari();
+            
+            // Aggiorna IVA
+            aggiornaSezioneIVA();
+            
+            // Aggiorna ritenute
+            aggiornaSezioneRitenute();
+            
+            // Aggiorna totali
+            document.getElementById('totale-liquidita').textContent = formatEuro(liquiditaTotale);
+            document.getElementById('totale-iva').textContent = formatEuro(ivaDaVersare);
+            document.getElementById('totale-disponibile').textContent = formatEuro(disponibileTotale);
+        }
+
+        function aggiornaSaldiBancari() {
+            const container = document.getElementById('saldi-grid');
+            container.innerHTML = '';
+            
+            const aziende = {
+                'Digital Credit Italia SRL': ['BANCO DI SARDEGNA - DIGITAL CREDIT', 'REVOLUT - DIGITAL CREDIT'],
+                'FIN UP': ['BANCO DI SARDEGNA - FIN UP', 'REVOLUT - FIN UP'],
+                'Gierre SRL': ['SUM UP - GIERRE']
+            };
+            
+            Object.entries(aziende).forEach(([nomeAzienda, conti]) => {
+                conti.forEach(nomeConto => {
+                    const saldo = datiGlobali.saldi[nomeConto] || { saldo: 0, iva: 0 };
+                    const disponibile = saldo.saldo - saldo.iva;
+                    
+                    const card = document.createElement('div');
+                    card.className = 'saldo-card';
+                    card.innerHTML = `
+                        <h3>🏦 ${nomeConto.replace(' - ', ' ')}</h3>
+                        <div style="font-size: 1.5rem; font-weight: 700; margin: 1rem 0; color: ${disponibile >= 0 ? '#10b981' : '#dc2626'};">
+                            ${formatEuro(saldo.saldo)}
+                        </div>
+                        <div style="font-size: 0.9rem; color: #6b7280;">
+                            IVA riservata: ${formatEuro(saldo.iva)}<br>
+                            Disponibile: <strong>${formatEuro(disponibile)}</strong>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            });
+        }
+
+        function aggiornaSezioneIVA() {
+            const saldoIva = datiGlobali.iva.debito - datiGlobali.iva.credito;
+            
+            document.getElementById('iva-credito-display').textContent = formatEuro(datiGlobali.iva.credito);
+            document.getElementById('iva-debito-display').textContent = formatEuro(datiGlobali.iva.debito);
+            document.getElementById('iva-saldo-display').textContent = formatEuro(Math.abs(saldoIva));
+            document.getElementById('iva-da-versare-display').textContent = formatEuro(Math.max(0, saldoIva));
+            
+            const statoElement = document.getElementById('iva-stato-display');
+            if (saldoIva > 0) {
+                statoElement.textContent = 'Da pagare';
+                statoElement.style.color = '#dc2626';
+            } else if (saldoIva < 0) {
+                statoElement.textContent = 'A credito';
+                statoElement.style.color = '#10b981';
+            } else {
+                statoElement.textContent = 'In pareggio';
+                statoElement.style.color = '#4f46e5';
+            }
+        }
+
+        function aggiornaSezioneRitenute() {
+            document.getElementById('ritenute-totale-display').textContent = formatEuro(datiGlobali.ritenute.totale).replace('€', '');
+        }
+
+        function aggiornaListaCollaboratori() {
+            const container = document.getElementById('lista-collaboratori');
+            
+            if (datiGlobali.collaboratori.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 2rem; color: #6b7280;">
+                        📭 Nessun collaboratore registrato
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            datiGlobali.collaboratori.forEach((collab) => {
+                const ritenuta = collab.compenso * 0.20;
+                
+                const card = document.createElement('div');
+                card.className = 'saldo-card';
+                card.style.borderLeft = '5px solid #f59e0b';
+                card.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h4 style="color: #1f2937;">${collab.nome}</h4>
+                        <button class="btn" style="padding: 5px 10px; font-size: 0.8rem; background: #dc2626;" onclick="rimuoviCollaboratore('${collab.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <div style="font-size: 0.9rem; color: #6b7280; margin-bottom: 1rem;">
+                        <div><strong>Società:</strong> ${collab.societa}</div>
+                        <div><strong>Compenso:</strong> ${formatEuro(collab.compenso)}</div>
+                        <div><strong>Data:</strong> ${new Date(collab.data).toLocaleDateString('it-IT')}</div>
+                    </div>
+                    <div style="font-size: 1.2rem; font-weight: 700; color: #f59e0b; text-align: right;">
+                        Ritenuta 20%: ${formatEuro(ritenuta)}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function aggiornaMovimenti() {
+            const tbody = document.getElementById('tbody-movimenti');
+            const count = document.getElementById('count-movimenti');
+            
+            count.textContent = datiGlobali.movimenti.length;
+            
+            if (datiGlobali.movimenti.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 2rem; color: #6b7280;">
+                            📭 Nessun movimento registrato
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = '';
+            
+            datiGlobali.movimenti.forEach(mov => {
+                const row = document.createElement('tr');
+                const dataFormatted = new Date(mov.data).toLocaleDateString('it-IT');
+                const importoClass = mov.tipo === 'Entrata' ? 'movimento-entrata' : 'movimento-uscita';
+                const importoSign = mov.tipo === 'Entrata' ? '+' : '-';
+                
+                row.innerHTML = `
+                    <td>${dataFormatted}</td>
+                    <td>${mov.banca}</td>
+                    <td>${mov.fornitore}</td>
+                    <td class="${importoClass}">${importoSign}${formatEuro(mov.importo)}</td>
+                    <td>${mov.tipo}</td>
+                    <td>${mov.categoria || '-'}</td>
+                    <td>${mov.note || '-'}</td>
+                    <td>${mov.iva && mov.iva > 0 ? formatEuro(mov.iva) : '-'}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // GESTIONE FORM
+        function inizializzaEventListeners() {
+            // Calcolo automatico IVA
+            document.getElementById('movimento-iva-applicata').addEventListener('change', function() {
+                const importo = parseFloat(document.getElementById('movimento-importo').value) || 0;
+                const conIva = this.value === 'si';
+                
+                if (conIva && importo > 0) {
+                    const iva = importo * 0.22;
+                    document.getElementById('movimento-iva-importo').value = iva.toFixed(2);
+                } else {
+                    document.getElementById('movimento-iva-importo').value = '';
+                }
+            });
+
+            document.getElementById('movimento-importo').addEventListener('input', function() {
+                const importo = parseFloat(this.value) || 0;
+                const conIva = document.getElementById('movimento-iva-applicata').value === 'si';
+                
+                if (conIva && importo > 0) {
+                    const iva = importo * 0.22;
+                    document.getElementById('movimento-iva-importo').value = iva.toFixed(2);
+                } else {
+                    document.getElementById('movimento-iva-importo').value = '';
+                }
+            });
+
+            // Form movimento
+            document.getElementById('form-movimento').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const movimento = {
+                    data: document.getElementById('movimento-data').value,
+                    banca: document.getElementById('movimento-banca').value,
+                    fornitore: document.getElementById('movimento-fornitore').value,
+                    importo: parseFloat(document.getElementById('movimento-importo').value),
+                    tipo: document.getElementById('movimento-tipo').value,
+                    categoria: document.getElementById('movimento-categoria').value || determinaCategoria(document.getElementById('movimento-banca').value),
+                    iva: parseFloat(document.getElementById('movimento-iva-importo').value) || 0,
+                    note: document.getElementById('movimento-note').value
+                };
+                
+                const btnSalva = document.getElementById('btn-salva-movimento');
+                btnSalva.disabled = true;
+                
+                try {
+                    await salvaMovimento(movimento);
+                    mostraSuccesso(`✅ Movimento registrato! ${movimento.tipo} di ${formatEuro(movimento.importo)} - ${movimento.fornitore}`);
+                    
+                    // Reset form
+                    this.reset();
+                    document.getElementById('movimento-data').value = new Date().toISOString().split('T')[0];
+                    document.getElementById('movimento-iva-importo').value = '';
+                    
+                } catch (error) {
+                    mostraErrore('Errore nel salvataggio: ' + error.message);
+                } finally {
+                    btnSalva.disabled = false;
+                }
+            });
+
+            // Form collaboratore
+            document.getElementById('form-collaboratore').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const collaboratore = {
+                    nome: document.getElementById('collab-nome').value,
+                    societa: document.getElementById('collab-societa').value,
+                    compenso: parseFloat(document.getElementById('collab-compenso').value),
+                    data: document.getElementById('collab-data').value
+                };
+                
+                try {
+                    await salvaCollaboratore(collaboratore);
+                    mostraSuccesso(`✅ Collaboratore ${collaboratore.nome} registrato!`);
+                    
+                    // Reset form
+                    this.reset();
+                    document.getElementById('collab-data').value = new Date().toISOString().split('T')[0];
+                    
+                } catch (error) {
+                    mostraErrore('Errore salvataggio collaboratore: ' + error.message);
+                }
+            });
+        }
+
+        function determinaCategoria(banca) {
+            if (banca.includes('DIGITAL CREDIT')) return 'Digital Credit Italia SRL';
+            if (banca.includes('FIN UP')) return 'FIN UP';
+            if (banca.includes('GIERRE')) return 'Gierre SRL';
+            return 'Generale';
+        }
+
+        // NAVIGAZIONE
+        window.mostraSezione = function(sezione) {
+            // Nascondi tutte le sezioni
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            // Mostra sezione selezionata
+            document.getElementById(sezione + '-section').classList.add('active');
+            
+            // Attiva bottone
+            event.currentTarget.classList.add('active');
+            
+            // Carica dati se necessario
+            if (sezione === 'movimenti') {
+                aggiornaMovimenti();
+            }
+        };
+
+        // FUNZIONI LIQUIDAZIONE
+        window.liquidaIVA = async function() {
+            const ivaDaVersare = Math.max(0, datiGlobali.iva.debito - datiGlobali.iva.credito);
+            
+            if (ivaDaVersare <= 0) {
+                mostraErrore('Non ci sono importi IVA da liquidare!');
+                return;
+            }
+            
+            if (!confirm(`Confermi il pagamento dell'IVA per ${formatEuro(ivaDaVersare)}?`)) {
+                return;
+            }
+            
+            try {
+                const movimento = {
+                    data: new Date().toISOString().split('T')[0],
+                    banca: 'BANCO DI SARDEGNA - FIN UP',
+                    fornitore: 'Agenzia delle Entrate - F24 IVA',
+                    importo: ivaDaVersare,
+                    tipo: 'Uscita',
+                    categoria: 'FIN UP',
+                    iva: 0,
+                    note: 'Liquidazione IVA trimestrale'
+                };
+                
+                await salvaMovimento(movimento);
+                mostraSuccesso(`✅ IVA liquidata! Pagamento di ${formatEuro(ivaDaVersare)} registrato.`);
+                
+            } catch (error) {
+                mostraErrore('Errore liquidazione IVA: ' + error.message);
+            }
+        };
+
+        window.liquidaRitenute = async function() {
+            if (datiGlobali.ritenute.totale <= 0) {
+                mostraErrore('Non ci sono ritenute da liquidare!');
+                return;
+            }
+            
+            if (!confirm(`Confermi il pagamento delle ritenute per ${formatEuro(datiGlobali.ritenute.totale)}?`)) {
+                return;
+            }
+            
+            try {
+                const movimento = {
+                    data: new Date().toISOString().split('T')[0],
+                    banca: 'BANCO DI SARDEGNA - FIN UP',
+                    fornitore: 'Agenzia delle Entrate - F24 Ritenute',
+                    importo: datiGlobali.ritenute.totale,
+                    tipo: 'Uscita',
+                    categoria: 'FIN UP',
+                    iva: 0,
+                    note: `Versamento ritenute - ${datiGlobali.collaboratori.length} collaboratori`
+                };
+                
+                await salvaMovimento(movimento);
+                
+                // Rimuovi tutti i collaboratori
+                for (const collab of datiGlobali.collaboratori) {
+                    await deleteDoc(doc(db, 'collaboratori', collab.id));
+                }
+                
+                mostraSuccesso(`✅ Ritenute liquidate! Pagamento registrato.`);
+                
+            } catch (error) {
+                mostraErrore('Errore liquidazione ritenute: ' + error.message);
+            }
+        };
+
+        window.rimuoviCollaboratore = async function(collaboratoreId) {
+            if (!confirm('Confermi di voler rimuovere questo collaboratore?')) {
+                return;
+            }
+            
+            try {
+                await deleteDoc(doc(db, 'collaboratori', collaboratoreId));
+                mostraSuccesso('✅ Collaboratore rimosso!');
+            } catch (error) {
+                mostraErrore('Errore rimozione: ' + error.message);
+            }
+        };
+
+        // AVVIO APPLICAZIONE
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Avvio applicazione...');
+            
+            // Imposta data odierna
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('movimento-data').value = today;
+            document.getElementById('collab-data').value = today;
+            
+            // Inizializza event listeners
+            inizializzaEventListeners();
+            
+            // Inizializza sistema
+            setTimeout(inizializzaSistema, 1000);
+        });
+
+    </script>
+</body>
+</html>
